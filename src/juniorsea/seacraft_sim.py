@@ -118,8 +118,8 @@ class SeaCraft:
 
 
 @dataclass
-class _MirroredRoverPeer:
-    """Lightweight overland peer for deterministic shoreline versus/co-op match."""
+class _MirroredTouringPeer:
+    """Lightweight overland Touring peer for deterministic shoreline versus/co-op match."""
     pose: Pose = field(default_factory=Pose)
     speed: float = 0.0
 
@@ -147,7 +147,7 @@ class VersusShorelineMatch:
 
     def __init__(self, max_ticks: int = 3600) -> None:
         self.max_ticks = max_ticks
-        self.rover = _MirroredRoverPeer(pose=Pose(x=LAND_START[0], z=LAND_START[1]))
+        self.touring = _MirroredTouringPeer(pose=Pose(x=LAND_START[0], z=LAND_START[1]))
         self.craft = SeaCraft(pose=Pose(x=SEA_START[0], z=SEA_START[1]), current=SEA_CURRENT)
         self.land_proxy_chain = SeaReceiptChain("hermes_shoreline")
         self.sea_chain = SeaReceiptChain("poseidon_hydro")
@@ -163,15 +163,15 @@ class VersusShorelineMatch:
         while tick < self.max_ticks and (land_cap is None or sea_cap is None):
             tick += 1
             if land_cap is None:
-                ls = heading_steer(self.rover.pose, ZONE)
-                self.rover.step(1, ls, DT)
-                land_ct.append(_cross_track(self.rover.pose, LAND_START))
-                if tick % 60 == 0 or math.hypot(self.rover.pose.x - ZONE[0], self.rover.pose.z - ZONE[1]) <= ZONE_RADIUS:
+                ls = heading_steer(self.touring.pose, ZONE)
+                self.touring.step(1, ls, DT)
+                land_ct.append(_cross_track(self.touring.pose, LAND_START))
+                if tick % 60 == 0 or math.hypot(self.touring.pose.x - ZONE[0], self.touring.pose.z - ZONE[1]) <= ZONE_RADIUS:
                     self.land_proxy_chain.emit(
                         "land_segment",
-                        {"tick": tick, "steer": ls, "pose": self.rover.pose.as_dict(), "trit_hex": pack_trits_i2s([1, ls])},
+                        {"tick": tick, "steer": ls, "pose": self.touring.pose.as_dict(), "trit_hex": pack_trits_i2s([1, ls])},
                     )
-                if math.hypot(self.rover.pose.x - ZONE[0], self.rover.pose.z - ZONE[1]) <= ZONE_RADIUS:
+                if math.hypot(self.touring.pose.x - ZONE[0], self.touring.pose.z - ZONE[1]) <= ZONE_RADIUS:
                     land_cap = tick
 
             if sea_cap is None:
