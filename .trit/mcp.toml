@@ -1,0 +1,257 @@
+# JuniorSea/.trit/mcp.toml
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 JuniorCloud LLC (cloudcover95).
+# Protocol: goldend-osai-omega/1 | MCP Spec: 2026-07-28
+# Repo-scoped MCP, SeaCraft Hydrodynamics, Poseidon Stellations, Paper Liquidity & Federation manifest.
+
+[protocol]
+id = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+rate = 0.05
+bind_host = "127.0.0.1"
+mesh_dir = "~/.juniorhome/gaia_mesh"
+apply_default = false
+paper_only = true
+layer_one = false
+broker = false
+hid_on_equity = false
+ue5_launch = false
+usgs_fetch = false
+ml_kem = false
+docker_default = false
+mint = false
+socket = false
+fetch = false
+model_pull = false
+parquet = false
+svd_removed = true
+watts_measured = false
+m4_claimed = false
+
+[kernel]
+repo = "JuniorSea"
+domain = "sea-poseidon"
+role = "sea_hydrodynamics_poseidon_stellations_and_paper_liquidity"
+backend = "trit"
+precision = "I2_S"
+c_symbol = "junior_absmean"                  # Frozen symbol; never rename
+c_kernel_owner = "goldend"                   # Authoritative L3 C11/NEON owner (v0.4 optional ctypes peer)
+svd_env_gate = "JUNIOR_SVD"                  # Default 0; KoopmanShiftDMD runs zero-SVD
+tiers = ["T0_py_stdlib", "T2_goldend_ctypes_optional"]
+fieldcore_n = 32
+fieldcore_cap = 64
+stonefield_enabled = true                    # Immutable cold close_256 ternary anchor
+gaia_tick_scale = 0.97
+gaia_tick_floor = 0.35
+ternary_as_key = false                       # Never use I2_S hex as chain addr or KEM key
+parity_on_secret = false
+
+[kernel.trit_packing]
+internal_wire = "gaia_i2s"                   # 0->00, +1->01, -1->10 (LSB-first; [0,1,-1,0] -> 24)
+export_wire = "ms_i2s"                       # -1->00, 0->01, +1->10 (49) at bitnetd/GGUF boundary only
+cold_formats = ["base243", "bitcos", "csr_ternary"]
+bitcos_hysteresis_low = 0.375
+bitcos_hysteresis_high = 0.40
+csr_sparsity_threshold = 0.85
+binary_opaque_extensions = [
+  ".gguf", ".int8", ".i2s", ".bin", ".blend", ".glb", ".stl",
+  ".parquet", ".so", ".dylib", ".dll", ".iso", ".img", ".tar", ".xz", ".zip",
+]
+
+[sea.seacraft]
+module = "src/juniorsea/seacraft_sim.py"
+step_hz = 60                                 # Deterministic 1/60 s waterline buoyancy spring-damper
+drag_model = "quadratic_analytic_root"       # Analytic terminal velocity root verification (7.8802 m/s)
+adverse_current_enabled = true
+land_peer_class = "_MirroredTouringPeer"     # Trademark-clean Touring peer (landrover_hits = 0)
+shoreline_match = "VersusShorelineMatch"     # coord_handoff composite proof (484 vs 561 ticks)
+home_rail_binding = "federation_touring_sea_rail.py" # JuniorHome Engine Rail #13
+
+[sea.poseidon_stellations]
+module = "src/juniorsea/poseidon_stellations.py"
+stellation_count = 10                        # 10 icosahedral stellations -> 5 I2_S viewports
+viewports = ["rotations", "state", "phase", "integrity", "match"]
+top3_triad = [
+  "stell-06-comp-5-octa",                    # 5-head orthogonal majority-trit consensus anchor
+  "stell-08-comp-10-tetra",                  # Chiral L/R torque (symmetric sum / antisymmetric curl)
+  "stell-09-excavated-dodec",                # Cavity shear repulsion & anomaly quarantine
+]
+fp32_exception_scoped = true                 # Sole scoped FP32 float-stellation exception
+cavity_shear_max = 0.85
+jepa_drift_max = 0.25
+route_key_formula = "11*dot - 9*ham"
+zero_fn_energy_pruning = true                # Exact upper bound: min(E_q, E_r) < theta_dot
+goldend_t2_batch_threshold = 100000          # v0.4 optional goldend C11/NEON dispatch at N >= 1e5
+shed_fp32_under_low_power_survival = true    # v0.5 thermal shedding to Track C T0/I2_S
+
+[sea.paper_liquidity]
+module = "src/juniorsea/paper_liquidity.py"
+atml_precision = "b1.58"                     # Multiplier-free Adaptive Tensor Modulation Loop
+dmd_engine = "KoopmanShiftDMD"               # Zero-SVD spectral shift monitor (JUNIOR_SVD=0)
+paper_only = true                            # Live broker execution hard blocked
+mint = false
+layer_one = false
+broker = false
+hid_on_equity = false
+
+[sea.ledgers]
+partition = "sea_6_ledgers"                  # Matches JuniorHome/brain/gaia_bus.py Land vs. Sea split
+kingdoms = ["Poseidon", "Pontus", "Prometheus", "Poseidon+Omega", "Hermes"]
+seal_hash_algos = ["sha256", "sha3_256", "blake2b"]
+authoritative_seal = "close_256"             # Full 64-hex; 16-hex close is display alias only
+files = [
+  "~/.juniorhome/gaia_mesh/web3node_gravity_ledger.jsonl",
+  "~/.juniorhome/gaia_mesh/juniorstock_paper_gate.jsonl",
+  "~/.juniorhome/gaia_mesh/stellation_sandbox_ledger.jsonl",
+  "~/.juniorhome/gaia_mesh/model_router_ledger.jsonl",
+  "~/.juniorhome/gaia_mesh/sea_shoreline_handoff_ledger.jsonl",
+  "~/.juniorhome/gaia_mesh/sea_telemetry_hermes_ledger.jsonl",
+]
+
+[filters.t67_16c1r]
+enabled = true
+spec_id = "T67-16C1R"
+mode = "header_only"                         # Evaluates compact headers only; never expands bodies
+allow_body_traversal = false
+allow_binary_opaque_ingress = false
+zero_fn_energy_precheck = true
+
+[mce]
+enabled = true
+federation_role = "federation:active"        # Non-slot peer (slot=None, pin:probe-only in JuniorHome)
+registry_slot_claimed = false                # No Sea slot in JuniorHome config/pin_registry.toml
+non_merge_envelopes = true                   # Never merge with JuniorHome LandSea or goldend envelope
+home_landsea_envelope = "JuniorHome/bench/landsea/envelope.py"
+goldend_compute_envelope = "goldend/src/goldend/compute_envelope.py"
+activepieces_piece = "piece:touring-sea-federation"
+sea_sbc_targets = ["linux-6.18-uki", "arm64_rpi5", "jetson_orin_nano", "rk3588"]
+allowed_transports = ["127.0.0.1", "AF_UNIX", "AF_VSOCK_CID3", "airgap_usb"]
+fleet_bundle_mtime = 0                       # Reproducible SOURCE_DATE_EPOCH=0 spoke sync
+thermal_guard_c = 72.0                       # Sheds CAD / non-essential Track A
+survival_track_c = 84.0                      # LOW_POWER_SURVIVAL: sheds FP32 viewports -> Track C
+battery_survival_soc_pct = 20.0
+
+[vaults]
+zero_trust_skip_dirs = [
+  "01_Legal",
+  "02_Assets",
+  "Financial",
+  "juniorcloud-ops",
+  "JuniorSolana",
+  ".obsidian",
+  ".trash",
+  ".git",
+]
+obsidian_vault_root = "~/JuniorBrain-Vault"
+omega_vault_root = "~/JuniorBrain-Vault/06_Hephaestus_CAD"
+agi_vault_root = "~/JuniorBrain-Vault/04_AGI_Decisions"
+memsys_palace_dir = "~/.juniorhome/memsys_palace"
+git_commit_chain_ledger = "~/.juniorhome/gaia_mesh/git_commit_chain.jsonl"
+
+# ---------------------------------------------------------------------------
+# Active Ecosystem Modules & Federation Peers (Deduplicated)
+# Dynamic source of truth remains JuniorHome config/pin_registry.toml
+# ---------------------------------------------------------------------------
+[active_modules]
+# Core Sea & Federation Spine
+juniorsea = true            # This repo: SeaCraft 1/60 sim, 10 Poseidon stellations & paper liquidity
+juniorland = true           # Land federation peer (Touring kinematics, STL/DFM & 48V envelope)
+juniorhome = true           # Upstream sovereign OS hub, 6-plane orchestrator & Rail #13 host
+goldend = true              # Authoritative L3 C11/NEON trit kernel, STARS, T67 & GEP evolution bus
+bitnet_mlx = true           # Core 1.58-bit ternary math engine (trit_pack_front T0-T2 & MLX)
+osai = true                 # Deterministic goldend-osai-omega/1 gates & Flagstaff 6-vote AND
+junioros = true             # Bootable Linux 6.18.70 kernel target, Landlock/seccomp & UKI rails
+juniorllm = true            # Local ternary LLM router, FieldCore & T3 GGUF header probe (no pull)
+
+# Quant & Local Chain Interop (Paper-Only / Mint-False)
+juniorstock = true          # Paper-gate quant plane (PAPER_ONLY=true, hid_on_equity=false)
+juniorquant = true          # ATML & ternary flip sandbox (thermal-governed, watts_measured=false)
+web3node = true             # Local trit-pack hash chain & git commit blocks (mint=false, socket=false)
+juniorsol = true            # Live paper-default on-chain research consumer
+
+# Spatial, CAD & Robotics Interop
+sceneforge = true           # Active CAD viewer & JuniorDrive robotics scene generator (agent_* glTF)
+mathforge = true            # Generative math core paired with SceneForge
+juniordrive = true          # FDS sensor fusion & zero-SVD ternary kinematic rollout engine
+junioromega = true          # Spatial engineering CAD/CAM DAG & headless fabrication bridge
+juniorengrtools = true      # Analytical 2D truss FEA & Mars 5 DFM verification
+juniorstonefield = true     # StoneField immutable cold ternary field anchor & terrain primitives
+juniorastra = true          # DEM capsule & spatial terrain rail (usgs_fetch=false)
+juniornavmesh = true        # Deterministic navmesh & pathing rail
+juniorxr = true             # Spatial sensing & lean VR math bindings
+
+# Vault, Fetch, Memory & Evolution Interop
+juniorfetch = true          # 5-channel local parser (Docling/PyMuPDF/ast optional; binary_opaque veto)
+juniormemsys = true         # Verbatim JSONL Wings/Halls/Rooms Memory Palace & context culler
+agi_sdk = true              # GEP/GEPA Pareto evolution & bounded Olympus swarms
+juniorcoach = true          # Sovereign swarm vault & zero-YAML recipe runner
+juniorclimbs = true         # Local gym POS, waivers & Gaia telemetry
+
+# Edge Hardware, SBCs & Mesh Interop
+juniordeck = true           # Mechanical/analog gated hardware port (sea_rugged STL & CV +/-5V, live=false)
+crispy_mouse = true         # Sov.PIO ATmega32U4 + MPU-6050 HMI (hid_on_equity=false)
+juniorpipython = true       # ARM/RPi edge Python runtime & PIO state machines
+juniorarmiot = true         # ARM IoT & lab-floor loopback hooks
+juniorcrowdmesh = true      # Local mesh peer & topology simulation
+juniorforummesh = true      # Local BitNet thread & digest indexing
+juniorpoker = true          # Deterministic game-state & math harness
+junioraie = true            # Edge AI evaluation & bench_pipe (ms/note)
+terraforms = true           # Local Phase-0/1 ablation staging only
+
+# Explicit Exclusions / Isolated Lanes
+frameforge = false          # Arena fighter core isolated; NOT a CAD/SceneForge/inference surface
+juniorsolana = false        # Archived; hard blocked (JuniorSOL is live)
+
+# ---------------------------------------------------------------------------
+# MCP 2026-07-28 Loopback & Stdio Servers
+# ---------------------------------------------------------------------------
+[servers.juniorsea_stdio]
+protocol = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+transport = "stdio"
+command = "python3"
+args = ["-P", "-m", "juniorsea.mcp_stdio"]
+bind_host = "127.0.0.1"
+allow_network = false
+apply_default = false
+paper_only = true
+mint = false
+ml_kem = false
+ue5_launch = false
+svd_removed = true
+model_pull = false
+tasks_extension = true                       # tasks/get, tasks/update, tasks/cancel (no tasks/list)
+elicitation_mode = "InputRequiredResult"
+tools = [
+  "seacraft_step_sim",
+  "shoreline_coord_handoff",
+  "poseidon_stellations_5vp",
+  "paper_liquidity_atml_dmd",
+  "sea_ledger_tail",
+  "sea_thermal_shed_status",
+]
+
+[servers.goldend_t2_peer]
+protocol = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+transport = "stdio"
+command = "python3"
+args = ["-P", "-m", "goldend.mcp_stdio"]
+bind_host = "127.0.0.1"
+allow_network = false
+optional_accelerator = true                  # v0.4 optional T2 C11/NEON stellation batch peer
+svd_removed = true
+model_pull = false
+
+[servers.juniorhome_mce_peer]
+protocol = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+transport = "streamable-http"
+url = "http://127.0.0.1:8765/api/mcp"
+bind_host = "127.0.0.1"
+allow_network = false
+apply_default = false
+ml_kem = false
+ue5_launch = false
+svd_removed = true
+model_pull = false
