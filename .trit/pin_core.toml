@@ -1,6 +1,10 @@
 # JuniorSea/.trit/pin_core.toml
 # SPDX-License-Identifier: MIT
 # Protocol: goldend-osai-omega/1
+i2s_map = "gaia_i2s"
+export_i2s_map = "ms_i2s"
+entrypoint = "juniorsea.seacraft_sim"
+main_ref = "65c87eb9af5e29bd305f4205b3fd77ed853bac33"
 
 [pin]
 slug = "JuniorSea"
