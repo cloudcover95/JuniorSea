@@ -1,15 +1,55 @@
+# JuniorSea/.trit/pin_core.toml
 # SPDX-License-Identifier: MIT
+# Protocol: goldend-osai-omega/1
+
+[pin]
+slug = "JuniorSea"
+repo_class = "federation:active"             # Non-slot peer until parity + explicit Cloud approval
+pin_status = "pin:probe-only"
+slot = "none"                                # No Sea slot in JuniorHome config/pin_registry.toml
+runtime_planes = ["stock", "vault", "notes"]
+domain = "sea-poseidon"
+home_rail = "federation_touring_sea_rail.py" # JuniorHome Engine Rail #13
+land_peer = "JuniorLand"
 protocol = "goldend-osai-omega/1"
-repo = "JuniorSea"
-kingdom = "Sea"
-runtime = "media"
-bind = "127.0.0.1"
+mcp_manifest = ".trit/mcp.toml"
+gate_cmd = "make gate"
+
+[wire]
+i2s_map = "gaia_i2s"                         # Internal canonical map: 0->00, +1->01, -1->10 ([0,1,-1,0] -> 24)
+export_i2s_map = "ms_i2s"                    # Boundary-only map: -1->00, 0->01, +1->10 (49)
+fp32_exception = "poseidon_stellations_5vp"
+linux618_standalone_closure = true
+
+[tags]
+core_values = [
+  "proto:goldend-osai-omega-1",
+  "math:winsor-p95-trit-i2s",
+  "tier:t0-stdlib",
+  "net:loopback-127-0-0-1",
+  "mesh:gaia-jsonl",
+  "pq:hashlib-now-mlkem-false",
+  "domain:sea-poseidon",
+  "git:additive-no-actions",
+]
+
+[invariants]
+bind_host = "127.0.0.1"
 rate = 0.05
+junior_svd = 0
 paper_only = true
-mint = false
+layer_one = false
 broker = false
+hid_on_equity = false
+mint = false
 socket = false
 fetch = false
 model_pull = false
 ue5_launch = false
+usgs_fetch = false
 ml_kem = false
+parquet = false
+watts_measured = false
+m4_claimed = false
+ternary_as_key = false
+cavity_shear_max = 0.85
